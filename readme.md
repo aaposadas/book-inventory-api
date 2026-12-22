@@ -1,6 +1,8 @@
 # Book Inventory API
 
-A RESTful API built with ASP.NET Core for managing personal book collections. Users can register, authenticate, and manage their book inventory with automatic book information lookup via the Google Books API.
+A personal portfolio project: an ASP.NET Core REST API for managing book collections, with authentication, user-scoped data and Google Books ISBN lookup.
+
+**Companion frontend:** [Book Inventory Angular app](https://github.com/aaposadas/book-inventory-app) · **Portfolio:** [andrew-posadas.dev](https://andrew-posadas.dev)
 
 ## 🚀 Features
 
@@ -13,7 +15,7 @@ A RESTful API built with ASP.NET Core for managing personal book collections. Us
 
 ## 🛠️ Tech Stack
 
-- **Framework**: ASP.NET Core 8.0
+- **Framework**: ASP.NET Core 9.0
 - **Database**: MongoDB
 - **Authentication**: JWT (JSON Web Tokens)
 - **Password Hashing**: BCrypt.Net
@@ -21,7 +23,7 @@ A RESTful API built with ASP.NET Core for managing personal book collections. Us
 
 ## 📋 Prerequisites
 
-- .NET 8.0 SDK or later
+- .NET 9 SDK (matches the project's `net9.0` target)
 - MongoDB (local installation or MongoDB Atlas account)
 - Google Books API Key ([Get one here](https://developers.google.com/books/docs/v1/using#APIKey))
 
@@ -29,7 +31,7 @@ A RESTful API built with ASP.NET Core for managing personal book collections. Us
 
 ### Option 1: Using appsettings.Development.json (Local Development)
 
-1. Copy `appsettings.example.json` to `appsettings.Development.json`
+1. Copy `apsettings.example.json` to `appsettings.Development.json`
 2. Fill in your actual values:
 
 ```json
@@ -71,8 +73,8 @@ AllowedOrigin=your-frontend-url
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/aaposadas/BookInventory.Api.git
-cd BookInventory.Api
+git clone https://github.com/aaposadas/book-inventory-api.git
+cd book-inventory-api
 ```
 
 ### 2. Configure settings
@@ -121,11 +123,9 @@ Content-Type: application/json
 }
 ```
 
-**Response:**
+**Response:** The API returns user information and sets an HttpOnly `auth_token` cookie. It does not return the JWT in the JSON body.
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIs...",
-  "expiresAt": "2025-10-17T21:00:00Z",
   "user": {
     "id": "507f1f77bcf86cd799439011",
     "email": "user@example.com",
@@ -137,7 +137,7 @@ Content-Type: application/json
 
 ### Books (All require Authentication)
 
-Include the JWT token in the Authorization header:
+The Angular frontend uses the `auth_token` cookie. API clients can preserve the cookie from login or supply a valid bearer token in the Authorization header:
 ```
 Authorization: Bearer {token}
 ```
@@ -274,6 +274,13 @@ curl -X POST http://localhost:5210/api/auth/register \
 
 **Andrew Posadas**
 - GitHub: [@aaposadas](https://github.com/aaposadas)
+
+## Troubleshooting
+
+- **401 Unauthorized:** verify the login cookie is present (or supply a valid bearer token), and check token expiration and configured issuer/audience.
+- **CORS/credentials:** confirm `AllowedOrigin` exactly matches the Angular origin and the client includes credentials.
+- **ISBN lookup:** check the Google Books API key, request status and logs.
+- **Startup failure:** confirm the MongoDB connection settings and a sufficiently long JWT signing key. Keep actual credentials outside version control.
 
 ## 🤝 Contributing
 
